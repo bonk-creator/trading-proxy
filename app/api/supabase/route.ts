@@ -1,8 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-const SUPABASE_URL = process.env.SUPABASE_URL!;
-const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY!;
-
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS',
@@ -14,9 +11,19 @@ export async function OPTIONS() {
 }
 
 async function handler(req: NextRequest) {
+  const SUPABASE_URL = process.env.SUPABASE_URL;
+  const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY;
+
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+    return NextResponse.json(
+      { error: 'Missing env vars', SUPABASE_URL: !!SUPABASE_URL, SUPABASE_ANON_KEY: !!SUPABASE_ANON_KEY },
+      { status: 500, headers: corsHeaders }
+    );
+  }
+
   const { searchParams } = new URL(req.url);
   const table = searchParams.get('table') || 'dashboard_state';
-  
+
   const params = new URLSearchParams();
   searchParams.forEach((value, key) => {
     if (key !== 'table') params.append(key, value);
